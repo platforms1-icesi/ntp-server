@@ -119,83 +119,32 @@ main() {
 ################################################################################
 # Chrony NTP Client Configuration
 # Server: $SERVER_NAME
-# Configured: $(date)
-# Managed by: configure_ntp_client.sh
 ################################################################################
 
 # ============================================
 # PRIMARY NTP SERVER (Internal)
 # ============================================
-# Local NTP server - highest priority
-server $NTP_SERVER iburst prefer minpoll 4 maxpoll 6
-
-# ============================================
-# FALLBACK NTP SERVERS (Public Pools)
-# ============================================
-# Global public pools as backup
-pool 0.pool.ntp.org iburst minpoll 6 maxpoll 10
-pool 1.pool.ntp.org iburst minpoll 6 maxpoll 10
-
-# Colombia pool (geographically closer)
-pool co.pool.ntp.org iburst minpoll 6 maxpoll 10
+# Solo usamos el interno. 
+# 'iburst' para sincronización rápida inicial.
+server $NTP_SERVER iburst
 
 # ============================================
 # DRIFT FILE
 # ============================================
-# File to record the rate at which the system clock gains/loses time
 driftfile /var/lib/chrony/chrony.drift
-
-# ============================================
-# SYSTEM CLOCK ADJUSTMENTS
-# ============================================
-# Allow the system clock to be stepped in the first three updates
-# if its offset is larger than 1 second
-makestep 1.0 3
-
-# Enable kernel synchronization of the real-time clock (RTC)
-rtcsync
 
 # ============================================
 # LOGGING
 # ============================================
-# Log directory
 logdir /var/log/chrony
-
-# Types of logs to keep
 log measurements statistics tracking
 
 # ============================================
-# SECURITY
+# SYSTEM CLOCK
 # ============================================
-# Specify the command port (for chronyc)
-bindcmdaddress 127.0.0.1
-bindcmdaddress ::1
-
+makestep 1.0 3
+rtcsync
 # ============================================
-# PERFORMANCE
-# ============================================
-# Maximum memory for client log
-clientloglimit 100000
-
-# ============================================
-# LEAP SECONDS
-# ============================================
-# Get leap second data from system timezone
-leapsectz right/UTC
-
-# ============================================
-# NOTES
-# ============================================
-# Server name: $SERVER_NAME
-# Primary NTP: $NTP_SERVER (Internal)
-# Configuration date: $(date)
-#
-# Useful commands:
-#   chronyc sources      - View time sources
-#   chronyc tracking     - View synchronization status
-#   chronyc sourcestats  - View source statistics
-#   timedatectl status   - View system time status
-################################################################################
 EOF
 
     print_success "Configuración de Chrony creada"
